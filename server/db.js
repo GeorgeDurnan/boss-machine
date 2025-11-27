@@ -10,7 +10,7 @@ const createMinion = () => {
     const noun = faker.company.catchPhraseNoun();
     return `${reason} ${adj} ${noun}`;
   })
-  .join(', ') + ', too ' + faker.hacker.adjective()
+    .join(', ') + ', too ' + faker.hacker.adjective()
 
   return {
     id: `${minionIdCounter++}`,
@@ -87,7 +87,7 @@ const isValidMinion = (instance) => {
   instance.weaknesses = instance.weaknesses || '';
   instance.title = instance.title || '';
   if (typeof instance.name !== 'string' || typeof instance.weaknesses !== 'string'
-  || typeof instance.title !== 'string') {
+    || typeof instance.title !== 'string') {
     throw new Error('Minion\'s name, title, and weaknesses must be strings');
   }
   if (!isNaN(parseFloat(instance.salary)) && isFinite(instance.salary)) {
@@ -227,9 +227,17 @@ const updateInstanceInDatabase = (modelType, instance) => {
   if (model === null) {
     return null;
   }
-  const instanceIndex = model.data.findIndex((element) => {
-    return element.id === instance.id;
-  });
+  let instanceIndex;
+  if (model === "work") {
+    instanceIndex = model.data.findIndex((element) => {
+      return element.id === instance.id && element.minionId === instance.minionId;
+    });
+  } else {
+    instanceIndex = model.data.findIndex((element) => {
+      return element.id === instance.id;
+    });
+  }
+
   if (instanceIndex > -1 && model.isValid(instance)) {
     model.data[instanceIndex] = instance;
     return model.data[instanceIndex];
@@ -243,9 +251,17 @@ const deleteFromDatabasebyId = (modelType, id) => {
   if (model === null) {
     return null;
   }
-  let index = model.data.findIndex((element) => {
-    return element.id === id;
-  });
+  let index;
+  if (model == "work") {
+    index = model.data.findIndex((element) => {
+      return element.id === id.id && element.minionId === id.minionId;
+    });
+  } else {
+    index = model.data.findIndex((element) => {
+      return element.id === id;
+    });
+  }
+
   if (index !== -1) {
     model.data.splice(index, 1);
     return true;

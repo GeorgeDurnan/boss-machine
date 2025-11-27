@@ -10,3 +10,6 @@ if (require.main === module) {
   // Add your code to start the server listening at PORT below:
 
 }
+app.listen(PORT, ()=>{
+  console.log(`Listening on ${PORT}`)
+})
